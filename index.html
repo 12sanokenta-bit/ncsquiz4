@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>NCS EDM イントロドン | GitHub Pages Edition</title>
+  <style>
+    :root {
+      --bg-base: #07090e;
+      --bg-panel: rgba(15, 23, 42, 0.82);
+      --bg-card: rgba(15, 23, 42, 0.94);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --cyan: #22d3ee;
+      --fuchsia: #e879f9;
+      --emerald: #34d399;
+      --rose: #fb7185;
+      --amber: #fbbf24;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      overflow: hidden;
+    }
+
+    .bg-glow::before {
+      content: "";
+      position: absolute;
+      top: -120px;
+      left: -80px;
+      width: 380px;
+      height: 380px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(34, 211, 238, 0.14), transparent 70%);
+    }
+
+    .bg-glow::after {
+      content: "";
+      position: absolute;
+      bottom: -120px;
+      right: -80px;
+      width: 420px;
+      height: 420px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(232, 121, 249, 0.12), transparent 70%);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(7, 9, 14, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--cyan), var(--fuchsia));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #07090e;
+      flex-shrink: 0;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.25);
+    }
+
+    .brand-title { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .dot { width: 7px; height: 7px; border-radius: 9999px; background: var(--amber); }
+    .dot.ready { background: var(--emerald); }
+    .dot.error { background: var(--rose); }
+
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+    .icon-btn {
+      padding: 8px;
+      border-radius: 10px;
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn:hover { background: rgba(51, 65, 85, 0.85); color: var(--text-main); }
+
+    .btn-sm-ghost {
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid var(--border-subtle);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .btn-sm-ghost:hover { background: rgba(51, 65, 85, 0.9); color: var(--text-main); }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 20px 16px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .panel-glow {
+      box-shadow: 0 0 32px rgba(34, 211, 238, 0.12), 0 12px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .hidden { display: none !important; }
+    .setup-stack { display: flex; flex-direction: column; gap: 18px; }
+    .hero-center { text-align: center; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .hero-title { font-size: clamp(22px, 4vw, 30px); font-weight: 900; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .hero-desc { font-size: 13px; color: var(--text-muted); max-width: 520px; margin: 0 auto 18px; }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      text-align: left;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 640px) {
+      .settings-grid { grid-template-columns: 1fr; }
+      .status-badge { display: none; }
+    }
+
+    .setting-box {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(51, 65, 85, 0.6);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .setting-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .seg-group { display: grid; gap: 6px; }
+    .seg-3 { grid-template-columns: repeat(3, 1fr); }
+    .seg-2 { grid-template-columns: repeat(2, 1fr); }
+
+    .seg-btn {
+      padding: 8px 4px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #1e293b;
+      color: #cbd5e1;
+    }
+
+    .seg-btn:hover { background: #334155; }
+    .seg-btn.active { background: var(--cyan); color: #07090e; }
+
+    .btn-primary {
+      padding: 14px 36px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, var(--cyan), #38bdf8, var(--fuchsia));
+      color: #07090e;
+      font-size: 15px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 10px 26px rgba(34, 211, 238, 0.25);
+    }
+
+    .btn-primary:hover { filter: brightness(1.08); }
+
+    .pool-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 12px; }
+    .pool-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (max-width: 600px) { .pool-grid { grid-template-columns: 1fr; } }
+
+    .pool-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(51, 65, 85, 0.5);
+      font-size: 12px;
+      min-width: 0;
+    }
+
+    .pool-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pool-tag {
+      flex-shrink: 0;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      background: #1e293b;
+      color: var(--cyan);
+    }
+
+    /* Play Screen */
+    .play-stack { display: flex; flex-direction: column; gap: 14px; }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .stats-left { display: flex; align-items: center; gap: 10px; }
+    .q-badge { font-size: 13px; font-weight: 900; background: #1e293b; padding: 5px 12px; border-radius: 8px; }
+
+    .combo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--amber);
+      background: rgba(251, 191, 36, 0.15);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 4px 10px;
+      border-radius: 9999px;
+    }
+
+    .stats-right { display: flex; align-items: center; gap: 18px; }
+    .stat-box { text-align: right; }
+    .stat-label { font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+    .stat-val { font-size: 16px; font-weight: 900; font-variant-numeric: tabular-nums; }
+
+    .stage-card {
+      border-radius: 22px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+    }
+
+    .stage-viewport {
+      position: relative;
+      width: 100%;
+      height: 270px;
+      background: #020617;
+      overflow: hidden;
+    }
+
+    #ytPlayerMount { width: 100%; height: 100%; }
+
+    .spoiler-cover {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      background: radial-gradient(circle at center, #0f172a 0%, #07090e 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      transition: opacity 0.4s ease;
+    }
+
+    .spoiler-cover.revealed {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #spectrumCanvas { width: 240px; max-width: 100%; height: 130px; margin-bottom: 8px; }
+
+    .play-btn {
+      padding: 10px 24px;
+      border-radius: 9999px;
+      background: var(--cyan);
+      color: #07090e;
+      font-size: 14px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 20px rgba(34, 211, 238, 0.3);
+    }
+
+    .play-btn:hover:not(:disabled) { background: #67e8f9; }
+    .play-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .progress-wrap { width: 100%; max-width: 320px; margin-top: 12px; }
+    .progress-track { width: 100%; height: 6px; border-radius: 9999px; background: #1e293b; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--cyan), var(--fuchsia)); }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+    .hint-bar {
+      padding: 12px 16px;
+      background: rgba(15, 23, 42, 0.9);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hint-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    .hint-btn { padding: 6px 12px; border-radius: 10px; background: #1e293b; font-size: 12px; font-weight: 700; color: #e2e8f0; }
+    .hint-btn:hover:not(:disabled) { background: #334155; }
+    .hint-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .genre-pill {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(232, 121, 249, 0.15);
+      border: 1px solid rgba(232, 121, 249, 0.35);
+      color: var(--fuchsia);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .options-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (max-width: 600px) { .options-grid { grid-template-columns: 1fr; } }
+
+    .option-btn {
+      text-align: left;
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--bg-card);
+      border: 1px solid rgba(71, 85, 105, 0.55);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .option-btn:hover:not(:disabled) { background: rgba(30, 41, 59, 0.95); border-color: rgba(34, 211, 238, 0.6); }
+    .option-btn.correct { background: rgba(16, 185, 129, 0.18); border: 2px solid var(--emerald); }
+    .option-btn.wrong { background: rgba(244, 63, 94, 0.18); border: 2px solid var(--rose); }
+    .option-btn.dimmed { opacity: 0.45; }
+
+    .option-key {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--text-muted);
+    }
+
+    .option-text { min-width: 0; flex: 1; }
+    .option-title { font-size: 14px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .option-artist { font-size: 12px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .reveal-panel {
+      border-radius: 18px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-left-width: 4px;
+      padding: 16px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .reveal-panel.is-correct { border-left-color: var(--emerald); }
+    .reveal-panel.is-wrong { border-left-color: var(--rose); }
+
+    .btn-yt {
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: rgba(220, 38, 38, 0.2);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      font-size: 12px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .btn-next {
+      padding: 10px 20px;
+      border-radius: 12px;
+      background: var(--cyan);
+      color: #07090e;
+      font-size: 13px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .result-hero { text-align: center; }
+    .result-stats { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 24px; margin: 18px 0 22px; }
+    .rank-box {
+      width: 92px;
+      height: 92px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.18), rgba(232, 121, 249, 0.18));
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rank-letter { font-size: 36px; font-weight: 900; color: var(--cyan); line-height: 1; }
+    .result-details { text-align: left; font-size: 14px; display: flex; flex-direction: column; gap: 6px; }
+    .result-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+    .history-list { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; margin-top: 10px; }
+    .history-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(51, 65, 85, 0.55);
+    }
+
+    .history-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .history-mark.ok { background: rgba(16, 185, 129, 0.2); color: var(--emerald); }
+    .history-mark.ng { background: rgba(244, 63, 94, 0.2); color: var(--rose); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      color: #cffafe;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    #confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+  </style>
+</head>
+<body>
+  <div class="bg-glow"></div>
+  <canvas id="confettiCanvas"></canvas>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><path d="M12 2a10 10 0 0 1 10 10"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">NCS INTRO QUIZ</div>
+          <div class="brand-sub">GitHub Pages / YouTube Edition</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div id="ytStatusBadge" class="status-badge">
+          <span id="ytStatusDot" class="dot"></span>
+          <span id="ytStatusText">YouTube API準備中...</span>
+        </div>
+        <button id="sfxToggleBtn" type="button" class="icon-btn" title="効果音 ON/OFF">
+          <svg id="sfxIconOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="sfxIconOff" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+        <button id="quitToSetupBtn" type="button" class="btn-sm-ghost hidden">終了</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="toastBox" class="toast hidden"></div>
+
+    <!-- SCREEN 1: SETUP -->
+    <section id="setupScreen" class="setup-stack">
+      <div class="panel panel-glow hero-center">
+        <div class="pill">NoCopyrightSounds 定番EDM 36曲収録</div>
+        <h1 class="hero-title">イントロを聴いて曲名を当てろ！</h1>
+        <p class="hero-desc">
+          再生中はYouTubeプレイヤーをビジュアライザーで隠してネタバレを防止。音が出始めた瞬間からカウントダウンするので設定秒数どおりに聴けます。
+        </p>
+
+        <div class="settings-grid">
+          <div class="setting-box">
+            <div class="setting-label">問題数</div>
+            <div class="seg-group seg-3">
+              <button type="button" data-count="5" class="setting-count-btn seg-btn active">5問</button>
+              <button type="button" data-count="10" class="setting-count-btn seg-btn">10問</button>
+              <button type="button" data-count="36" class="setting-count-btn seg-btn">36問</button>
+            </div>
+          </div>
+
+          <div class="setting-box">
+            <div class="setting-label">再生時間</div>
+            <div class="seg-group seg-3">
+              <button type="button" data-duration="1" class="setting-duration-btn seg-btn">1秒</button>
+              <button type="button" data-duration="3" class="setting-duration-btn seg-btn active">3秒</button>
+              <button type="button" data-duration="5" class="setting-duration-btn seg-btn">5秒</button>
+            </div>
+          </div>
+
+          <div class="setting-box">
+            <div class="setting-label">再生位置</div>
+            <div class="seg-group seg-2">
+              <button type="button" data-mode="intro" class="setting-mode-btn seg-btn active">0秒〜</button>
+              <button type="button" data-mode="drop" class="setting-mode-btn seg-btn">サビ付近</button>
+            </div>
+          </div>
+        </div>
+
+        <button id="startGameBtn" type="button" class="btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          クイズを始める
+        </button>
+      </div>
+
+      <div class="panel">
+        <div class="pool-header">
+          <span style="font-weight: 800; color: var(--text-muted);">収録トラック一覧（36曲）</span>
+          <span style="color: var(--text-dim);">NCS / 公式アーティスト音源</span>
+        </div>
+        <div id="trackPoolGrid" class="pool-grid"></div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: PLAY -->
+    <section id="playScreen" class="play-stack hidden">
+      <div class="stats-bar">
+        <div class="stats-left">
+          <span id="questionCounter" class="q-badge">Q 1 / 5</span>
+          <span id="comboBadge" class="combo-badge hidden"><span id="comboText">2 COMBO</span></span>
+        </div>
+        <div class="stats-right">
+          <div class="stat-box">
+            <div class="stat-label">Score</div>
+            <div id="scoreDisplay" class="stat-val" style="color: var(--cyan);">0</div>
+          </div>
+          <div class="stat-box" style="min-width: 56px;">
+            <div class="stat-label">Time</div>
+            <div id="timerDisplay" class="stat-val">20.0s</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-card">
+        <div class="stage-viewport">
+          <div id="ytPlayerMount"></div>
+          <div id="spoilerCover" class="spoiler-cover">
+            <canvas id="spectrumCanvas"></canvas>
+            <button id="playClipBtn" type="button" class="play-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span id="playClipLabel">イントロを再生 (3秒)</span>
+            </button>
+            <div class="progress-wrap">
+              <div class="progress-track"><div id="clipProgressBar" class="progress-fill"></div></div>
+              <div class="progress-meta">
+                <span id="playbackStateText">再生ボタンを押してスタート</span>
+                <span id="clipDurationText">0.0s / 3.0s</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hint-bar">
+          <div class="hint-btns">
+            <button id="extendHintBtn" type="button" class="hint-btn">+2秒延長 (-20pt)</button>
+            <button id="genreHintBtn" type="button" class="hint-btn">ジャンルヒント (-15pt)</button>
+          </div>
+          <span id="genreRevealBadge" class="genre-pill hidden"></span>
+        </div>
+      </div>
+
+      <div id="optionsGrid" class="options-grid"></div>
+
+      <div id="answerRevealPanel" class="reveal-panel hidden">
+        <div>
+          <div id="revealVerdict" style="font-size: 14px; font-weight: 900; margin-bottom: 2px;"></div>
+          <div id="revealTrackTitle" style="font-size: 17px; font-weight: 900;"></div>
+          <div id="revealTrackMeta" style="font-size: 12px; color: var(--text-muted); margin-top: 2px;"></div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <a id="revealYtLink" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" class="btn-yt">YouTubeで開く</a>
+          <button id="nextQuestionBtn" type="button" class="btn-next">
+            <span id="nextBtnLabel">次の問題へ</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: RESULT -->
+    <section id="resultScreen" class="setup-stack hidden">
+      <div class="panel panel-glow result-hero">
+        <div style="font-size: 11px; font-weight: 800; color: var(--cyan); letter-spacing: 0.12em; text-transform: uppercase;">Result</div>
+        <h2 style="font-size: 26px; font-weight: 900; margin-top: 4px;">お疲れさまでした！</h2>
+
+        <div class="result-stats">
+          <div class="rank-box">
+            <span style="font-size: 10px; font-weight: 700; color: var(--text-muted);">RANK</span>
+            <span id="resultRank" class="rank-letter">S</span>
+          </div>
+          <div class="result-details">
+            <div><span style="color: var(--text-muted);">合計スコア：</span><strong id="resultScore" style="font-size: 18px;">0</strong></div>
+            <div><span style="color: var(--text-muted);">正解数：</span><strong id="resultAccuracy" style="color: var(--emerald);">0 / 0</strong></div>
+            <div><span style="color: var(--text-muted);">最大コンボ：</span><strong id="resultMaxCombo" style="color: var(--amber);">0</strong></div>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button id="playAgainBtn" type="button" class="btn-primary" style="padding: 12px 26px; font-size: 14px;">同じ設定でもう一度</button>
+          <button id="backToSetupBtn" type="button" class="btn-sm-ghost" style="padding: 12px 20px; font-size: 14px;">設定画面へ戻る</button>
+        </div>
+
+        <div style="margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--border-subtle); display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+          <input id="playerNameInput" type="text" maxlength="20" placeholder="ニックネーム (20文字まで)" style="padding: 10px 14px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 13px; min-width: 200px;" />
+          <button id="submitScoreBtn" type="button" class="btn-next">ランキングに登録</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+          <div style="font-size: 12px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">オンラインランキング TOP 10</div>
+          <button id="refreshRankingBtn" type="button" class="btn-sm-ghost">更新</button>
+        </div>
+        <div id="rankingList" style="margin-top: 10px; font-size: 13px; color: var(--text-muted);">読み込み待ち...</div>
+      </div>
+
+      <div class="panel">
+        <div style="font-size: 12px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">出題トラックの振り返り &amp; クレジット</div>
+        <div id="resultHistoryList" class="history-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ★ここを自分のFirebase Realtime DatabaseのURL（末尾スラッシュなし）に書き換えてください
+    const DATABASE_URL = "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com";
+
+    const TRACKS = [
+      { id: "TW9d8vYrVFQ", artist: "Elektronomia", title: "Sky High", genre: "Progressive House", channel: "NoCopyrightSounds", dropStart: 45, color: "#f97316" },
+      { id: "lG6HVrrXup8", artist: "Elektronomia", title: "Sky High pt. II", genre: "House", channel: "NoCopyrightSounds", dropStart: 45, color: "#f59e0b" },
+      { id: "cNcy3J4x62M", artist: "Elektronomia", title: "Limitless", genre: "Progressive House", channel: "NoCopyrightSounds", dropStart: 45, color: "#f97316" },
+      { id: "fzNMd3Tu1Zw", artist: "Elektronomia", title: "Energy", genre: "Progressive House", channel: "NoCopyrightSounds", dropStart: 45, color: "#f97316" },
+      { id: "vg95MYlTb3c", artist: "Alan Walker", title: "Fade", genre: "Electro House", channel: "Alan Walker", dropStart: 60, color: "#06b6d4" },
+      { id: "K4DyBUG242c", artist: "Cartoon, Jéja", title: "On & On (feat. Daniel Levi)", genre: "Electronic Pop", channel: "NoCopyrightSounds", dropStart: 48, color: "#ec4899" },
+      { id: "zyXmsVwZqX4", artist: "Cartoon, Jéja", title: "Why We Lose (feat. Coleman Trapp)", genre: "DnB", channel: "NoCopyrightSounds", dropStart: 48, color: "#ec4899" },
+      { id: "3nQNiWdeH2Q", artist: "Janji", title: "Heroes Tonight (feat. Johnning)", genre: "Progressive House", channel: "NoCopyrightSounds", dropStart: 46, color: "#f97316" },
+      { id: "yJg-Y5byMMw", artist: "Warriyo", title: "Mortals (feat. Laura Brehm)", genre: "Future Trap", channel: "NoCopyrightSounds", dropStart: 52, color: "#ef4444" },
+      { id: "C5fLxtJH2Qs", artist: "Egzod & Maestro Chives", title: "Royalty (ft. Neoni)", genre: "Trap", channel: "NoCopyrightSounds", dropStart: 50, color: "#ef4444" },
+      { id: "J2X5mJ3HDYE", artist: "DEAF KEV", title: "Invincible", genre: "Glitch Hop", channel: "NoCopyrightSounds", dropStart: 52, color: "#22c55e" },
+      { id: "p7ZsBPK656s", artist: "Disfigure", title: "Blank", genre: "Melodic Dubstep", channel: "NoCopyrightSounds", dropStart: 54, color: "#3b82f6" },
+      { id: "__CRWE-L45k", artist: "Electro-Light", title: "Symbolism", genre: "Trap", channel: "NoCopyrightSounds", dropStart: 58, color: "#ef4444" },
+      { id: "6FNHe3kf8_s", artist: "Different Heaven", title: "Nekozilla", genre: "Electro", channel: "NoCopyrightSounds", dropStart: 42, color: "#eab308" },
+      { id: "jK2aIUmmdP4", artist: "Different Heaven & EH!DE", title: "My Heart", genre: "Drumstep", channel: "NoCopyrightSounds", dropStart: 50, color: "#ec4899" },
+      { id: "Y1Z3Q3O7IRE", artist: "Tobu", title: "Hope (Original Mix)", genre: "Progressive House", channel: "Tobu", dropStart: 55, color: "#f97316" },
+      { id: "x_OwcYTNbHs", artist: "Jim Yosef", title: "Firefly", genre: "Progressive House", channel: "NoCopyrightSounds", dropStart: 50, color: "#f97316" },
+      { id: "9iHM6X6uUH8", artist: "Jim Yosef", title: "Link", genre: "House", channel: "NoCopyrightSounds", dropStart: 45, color: "#f59e0b" },
+      { id: "yHLtE1wFeRQ", artist: "Jim Yosef & Anna Yvette", title: "Linked", genre: "House", channel: "NoCopyrightSounds", dropStart: 48, color: "#f59e0b" },
+      { id: "q1ULJ92aldE", artist: "Syn Cole", title: "Feel Good", genre: "Future House", channel: "NoCopyrightSounds", dropStart: 45, color: "#f59e0b" },
+      { id: "Hn4sfC2PbhI", artist: "Sub Urban", title: "Cradles", genre: "Pop", channel: "NoCopyrightSounds", dropStart: 46, color: "#a855f7" },
+      { id: "S19UcWdOA-I", artist: "Lost Sky", title: "Fearless pt.II (feat. Chris Linton)", genre: "Trap", channel: "NoCopyrightSounds", dropStart: 48, color: "#ef4444" },
+      { id: "SHFTHDncw0g", artist: "Lost Sky", title: "Dreams", genre: "Trap", channel: "NoCopyrightSounds", dropStart: 46, color: "#ef4444" },
+      { id: "L7kF4MXXCoA", artist: "Lost Sky", title: "Dreams pt. II (feat. Sara Skinner)", genre: "Trap", channel: "NoCopyrightSounds", dropStart: 46, color: "#ef4444" },
+      { id: "U9pGr6KMdyg", artist: "Lost Sky", title: "Where We Started (feat. Jex)", genre: "Melodic Dubstep", channel: "NoCopyrightSounds", dropStart: 50, color: "#3b82f6" },
+      { id: "LHvYrn3FAgI", artist: "Unknown Brain", title: "Superhero (feat. Chris Linton)", genre: "Trap", channel: "NoCopyrightSounds", dropStart: 48, color: "#ef4444" },
+      { id: "tcHJodG5hX8", artist: "Unknown Brain", title: "Why Do I? (feat. Bri Tolani)", genre: "Trap", channel: "NoCopyrightSounds", dropStart: 48, color: "#ef4444" },
+      { id: "AlXfbVpDUdo", artist: "Unknown Brain", title: "MATAFAKA (feat. Marvin Divine)", genre: "Trap", channel: "NoCopyrightSounds", dropStart: 50, color: "#ef4444" },
+      { id: "QglaLzo_aPk", artist: "Julius Dreisig & Zeus X Crona", title: "Invisible", genre: "Trap", channel: "NoCopyrightSounds", dropStart: 46, color: "#ef4444" },
+      { id: "vBGiFtb8Rpw", artist: "Culture Code", title: "Make Me Move (feat. Karra)", genre: "Dance Pop", channel: "NoCopyrightSounds", dropStart: 46, color: "#ec4899" },
+      { id: "bdE_SyHad90", artist: "Robin Hustin x TobiMorrow", title: "Light It Up (feat. Jex)", genre: "Future Bounce", channel: "NoCopyrightSounds", dropStart: 45, color: "#22d3ee" },
+      { id: "Tv6WImqSuxA", artist: "JPB", title: "High", genre: "Trap", channel: "NoCopyrightSounds", dropStart: 48, color: "#ef4444" },
+      { id: "8xlDwukxjnA", artist: "Ship Wrek & Zookeepers", title: "Ark", genre: "Future Bass", channel: "NoCopyrightSounds", dropStart: 45, color: "#a855f7" },
+      { id: "C6IaUMAg3Dc", artist: "Jo Cohen & Sex Whales", title: "We Are", genre: "Future Bass", channel: "NoCopyrightSounds", dropStart: 50, color: "#a855f7" },
+      { id: "JSY6vBPunpY", artist: "Desmeon", title: "Hellcat", genre: "Drumstep", channel: "NoCopyrightSounds", dropStart: 52, color: "#ec4899" },
+      { id: "ztvIhqVtrrw", artist: "Lensko", title: "Circles", genre: "House", channel: "NoCopyrightSounds", dropStart: 50, color: "#f59e0b" }
+    ];
+
+    const state = {
+      settings: { questionCount: 5, baseDuration: 3, mode: "intro" },
+      sfxEnabled: true,
+      ytApiLoaded: false,
+      ytReady: false,
+      player: null,
+      quizTracks: [],
+      currentIndex: 0,
+      score: 0,
+      combo: 0,
+      maxCombo: 0,
+      correctCount: 0,
+      history: [],
+      currentOptions: [],
+      currentDuration: 3,
+      extensionsUsed: 0,
+      genreHintUsed: false,
+      answered: false,
+      isPlayingClip: false,
+      awaitingPlayStart: false,
+      pendingPlayRequest: false,
+      questionTimeLeft: 20.0,
+      clipStopTimer: null,
+      bufferingTimeout: null,
+      clipProgressRaf: null,
+      questionTimerInterval: null,
+      spectrumRaf: null,
+      audioCtx: null
+    };
+
+    const els = {
+      setupScreen: document.getElementById("setupScreen"),
+      playScreen: document.getElementById("playScreen"),
+      resultScreen: document.getElementById("resultScreen"),
+      ytStatusDot: document.getElementById("ytStatusDot"),
+      ytStatusText: document.getElementById("ytStatusText"),
+      sfxToggleBtn: document.getElementById("sfxToggleBtn"),
+      sfxIconOn: document.getElementById("sfxIconOn"),
+      sfxIconOff: document.getElementById("sfxIconOff"),
+      quitToSetupBtn: document.getElementById("quitToSetupBtn"),
+      toastBox: document.getElementById("toastBox"),
+      trackPoolGrid: document.getElementById("trackPoolGrid"),
+      startGameBtn: document.getElementById("startGameBtn"),
+      questionCounter: document.getElementById("questionCounter"),
+      comboBadge: document.getElementById("comboBadge"),
+      comboText: document.getElementById("comboText"),
+      scoreDisplay: document.getElementById("scoreDisplay"),
+      timerDisplay: document.getElementById("timerDisplay"),
+      spoilerCover: document.getElementById("spoilerCover"),
+      spectrumCanvas: document.getElementById("spectrumCanvas"),
+      playClipBtn: document.getElementById("playClipBtn"),
+      playClipLabel: document.getElementById("playClipLabel"),
+      clipProgressBar: document.getElementById("clipProgressBar"),
+      playbackStateText: document.getElementById("playbackStateText"),
+      clipDurationText: document.getElementById("clipDurationText"),
+      extendHintBtn: document.getElementById("extendHintBtn"),
+      genreHintBtn: document.getElementById("genreHintBtn"),
+      genreRevealBadge: document.getElementById("genreRevealBadge"),
+      optionsGrid: document.getElementById("optionsGrid"),
+      answerRevealPanel: document.getElementById("answerRevealPanel"),
+      revealVerdict: document.getElementById("revealVerdict"),
+      revealTrackTitle: document.getElementById("revealTrackTitle"),
+      revealTrackMeta: document.getElementById("revealTrackMeta"),
+      revealYtLink: document.getElementById("revealYtLink"),
+      nextQuestionBtn: document.getElementById("nextQuestionBtn"),
+      nextBtnLabel: document.getElementById("nextBtnLabel"),
+      resultRank: document.getElementById("resultRank"),
+      resultScore: document.getElementById("resultScore"),
+      resultAccuracy: document.getElementById("resultAccuracy"),
+      resultMaxCombo: document.getElementById("resultMaxCombo"),
+      resultHistoryList: document.getElementById("resultHistoryList"),
+      playAgainBtn: document.getElementById("playAgainBtn"),
+      backToSetupBtn: document.getElementById("backToSetupBtn"),
+      playerNameInput: document.getElementById("playerNameInput"),
+      submitScoreBtn: document.getElementById("submitScoreBtn"),
+      refreshRankingBtn: document.getElementById("refreshRankingBtn"),
+      rankingList: document.getElementById("rankingList"),
+      confettiCanvas: document.getElementById("confettiCanvas")
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      els.toastBox.textContent = msg;
+      els.toastBox.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => els.toastBox.classList.add("hidden"), 2800);
+    }
+
+    function updateYtBadge(status, text) {
+      els.ytStatusText.textContent = text;
+      els.ytStatusDot.className = "dot" + (status === "ready" ? " ready" : status === "error" ? " error" : "");
+    }
+
+    function playSfx(type) {
+      if (!state.sfxEnabled) return;
+      try {
+        if (!state.audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          state.audioCtx = new AudioContextClass();
+        }
+        if (state.audioCtx.state === "suspended") state.audioCtx.resume();
+        const ctx = state.audioCtx;
+        const now = ctx.currentTime;
+        if (type === "correct") {
+          [523.25, 659.25, 783.99].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+            gain.gain.setValueAtTime(0.14, now + idx * 0.07);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.25);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.07);
+            osc.stop(now + idx * 0.07 + 0.26);
+          });
+        } else if (type === "wrong") {
+          [220, 170].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+            gain.gain.setValueAtTime(0.08, now + idx * 0.12);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.2);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.12);
+            osc.stop(now + idx * 0.12 + 0.22);
+          });
+        } else if (type === "click") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(660, now);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.06);
+        }
+      } catch (e) {}
+    }
+
+    function initYouTubePlayer() {
+      if (state.player || !state.ytApiLoaded) return;
+      try {
+        const playerVars = { playsinline: 1, controls: 1, rel: 0, modestbranding: 1, enablejsapi: 1 };
+        if (window.location && window.location.origin && window.location.origin !== "null" && window.location.origin.startsWith("http")) {
+          playerVars.origin = window.location.origin;
+        }
+        state.player = new YT.Player("ytPlayerMount", {
+          height: "100%",
+          width: "100%",
+          videoId: (state.quizTracks[state.currentIndex] || TRACKS[0]).id,
+          playerVars,
+          events: {
+            onReady: function () {
+              state.ytReady = true;
+              updateYtBadge("ready", "YouTube再生OK");
+              if (state.pendingPlayRequest && !state.answered) {
+                state.pendingPlayRequest = false;
+                playIntroClip();
+              }
+            },
+            onStateChange: function (event) {
+              if (!window.YT || !window.YT.PlayerState) return;
+              if (event.data === YT.PlayerState.BUFFERING && state.awaitingPlayStart) {
+                els.playbackStateText.textContent = "バッファリング中...";
+              } else if (event.data === YT.PlayerState.PLAYING && state.awaitingPlayStart) {
+                state.awaitingPlayStart = false;
+                clearTimeout(state.bufferingTimeout);
+                startClipCountdown();
+              }
+            },
+            onError: function (event) {
+              state.awaitingPlayStart = false;
+              clearTimeout(state.bufferingTimeout);
+              const code = event ? event.data : "unknown";
+              updateYtBadge("error", `再生エラー (${code})`);
+              if (!state.answered && !els.playScreen.classList.contains("hidden")) {
+                clearPlaybackTimers();
+                els.playbackStateText.textContent = `YouTubeエラー (${code}): 再生できませんでした`;
+                showToast(`YouTube再生エラー (${code})`);
+              }
+            }
+          }
+        });
+      } catch (e) {
+        updateYtBadge("error", "API初期化失敗");
+      }
+    }
+
+    window.onYouTubeIframeAPIReady = function () {
+      state.ytApiLoaded = true;
+      updateYtBadge("ready", "API準備完了");
+      if (!els.playScreen.classList.contains("hidden")) initYouTubePlayer();
+    };
+
+    function loadYouTubeApi() {
+      if (window.YT && window.YT.Player) {
+        window.onYouTubeIframeAPIReady();
+        return;
+      }
+      const tag = document.createElement("script");
+      tag.src = "https://www.youtube.com/iframe_api";
+      tag.onerror = () => updateYtBadge("error", "YouTube接続不可");
+      document.head.appendChild(tag);
+    }
+
+    function startSpectrumLoop() {
+      cancelAnimationFrame(state.spectrumRaf);
+      const canvas = els.spectrumCanvas;
+      const ctx = canvas.getContext("2d");
+      let phase = 0;
+
+      function draw() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
+            canvas.width = Math.floor(rect.width * dpr);
+            canvas.height = Math.floor(rect.height * dpr);
+          }
+          ctx.save();
+          ctx.scale(dpr, dpr);
+          ctx.clearRect(0, 0, rect.width, rect.height);
+          const cx = rect.width / 2;
+          const cy = rect.height / 2;
+          const baseRadius = Math.min(cx, cy) * 0.56;
+          const bars = 40;
+          const activeColor = state.quizTracks[state.currentIndex]?.color || "#22d3ee";
+          phase += state.isPlayingClip ? 0.15 : 0.03;
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, baseRadius, 0, Math.PI * 2);
+          ctx.strokeStyle = state.isPlayingClip ? activeColor : "rgba(56, 189, 248, 0.35)";
+          ctx.lineWidth = state.isPlayingClip ? 3 : 1.5;
+          ctx.stroke();
+
+          for (let i = 0; i < bars; i++) {
+            const angle = (i / bars) * Math.PI * 2 - Math.PI / 2;
+            const wave = state.isPlayingClip
+              ? (Math.sin(phase + i * 0.55) * 0.5 + 0.5) * 20 + Math.cos(phase * 1.8 - i * 0.3) * 7 + 5
+              : (Math.sin(phase + i * 0.4) * 0.5 + 0.5) * 5 + 2;
+            const r1 = baseRadius + 4;
+            const r2 = r1 + Math.max(2, wave);
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(angle) * r1, cy + Math.sin(angle) * r1);
+            ctx.lineTo(cx + Math.cos(angle) * r2, cy + Math.sin(angle) * r2);
+            ctx.strokeStyle = state.isPlayingClip ? "#22d3ee" : "rgba(148, 163, 184, 0.4)";
+            ctx.lineWidth = 2.5;
+            ctx.lineCap = "round";
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = "#f8fafc";
+          ctx.font = "900 15px system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(state.isPlayingClip ? "PLAYING" : "NCS", cx, cy);
+          ctx.restore();
+        }
+        state.spectrumRaf = requestAnimationFrame(draw);
+      }
+      state.spectrumRaf = requestAnimationFrame(draw);
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function renderTrackPool() {
+      els.trackPoolGrid.innerHTML = TRACKS.map((t) => `
+        <div class="pool-item">
+          <div class="pool-name"><strong>${t.artist}</strong> <span style="color: var(--text-muted);">- ${t.title}</span></div>
+          <span class="pool-tag">${t.genre}</span>
+        </div>
+      `).join("");
+    }
+
+    function showScreen(name) {
+      els.setupScreen.classList.toggle("hidden", name !== "setup");
+      els.playScreen.classList.toggle("hidden", name !== "play");
+      els.resultScreen.classList.toggle("hidden", name !== "result");
+      els.quitToSetupBtn.classList.toggle("hidden", name !== "play");
+    }
+
+    function clearPlaybackTimers() {
+      clearTimeout(state.clipStopTimer);
+      clearTimeout(state.bufferingTimeout);
+      cancelAnimationFrame(state.clipProgressRaf);
+      state.awaitingPlayStart = false;
+      state.isPlayingClip = false;
+      els.playClipBtn.disabled = false;
+      els.playClipLabel.textContent = `イントロを再生 (${state.currentDuration}秒)`;
+    }
+
+    function pauseYtSafe() {
+      try {
+        if (state.player && typeof state.player.pauseVideo === "function") state.player.pauseVideo();
+      } catch (e) {}
+    }
+
+    function startQuiz() {
+      playSfx("click");
+      state.quizTracks = shuffleArray(TRACKS).slice(0, state.settings.questionCount);
+      state.currentIndex = 0;
+      state.score = 0;
+      state.combo = 0;
+      state.maxCombo = 0;
+      state.correctCount = 0;
+      state.history = [];
+      showScreen("play");
+      initYouTubePlayer();
+      startSpectrumLoop();
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      clearPlaybackTimers();
+      clearInterval(state.questionTimerInterval);
+      pauseYtSafe();
+
+      const track = state.quizTracks[state.currentIndex];
+      state.answered = false;
+      state.currentDuration = state.settings.baseDuration;
+      state.extensionsUsed = 0;
+      state.genreHintUsed = false;
+      state.questionTimeLeft = 20.0;
+
+      els.questionCounter.textContent = `Q ${state.currentIndex + 1} / ${state.quizTracks.length}`;
+      els.scoreDisplay.textContent = state.score.toLocaleString();
+      els.timerDisplay.textContent = "20.0s";
+      els.timerDisplay.style.color = "var(--text-main)";
+
+      if (state.combo >= 2) {
+        els.comboBadge.classList.remove("hidden");
+        els.comboText.textContent = `${state.combo} COMBO`;
+      } else {
+        els.comboBadge.classList.add("hidden");
+      }
+
+      els.spoilerCover.classList.remove("revealed");
+      els.clipProgressBar.style.width = "0%";
+      els.playbackStateText.textContent = "再生ボタンを押してスタート";
+      els.clipDurationText.textContent = `0.0s / ${state.currentDuration.toFixed(1)}s`;
+      els.playClipLabel.textContent = `イントロを再生 (${state.currentDuration}秒)`;
+      els.extendHintBtn.disabled = false;
+      els.genreHintBtn.disabled = false;
+      els.genreRevealBadge.classList.add("hidden");
+      els.answerRevealPanel.classList.add("hidden");
+
+      if (state.ytReady && state.player && typeof state.player.cueVideoById === "function") {
+        const startSec = state.settings.mode === "drop" ? track.dropStart : 0;
+        state.player.cueVideoById({ videoId: track.id, startSeconds: startSec });
+      }
+
+      const distractors = shuffleArray(TRACKS.filter((t) => t.id !== track.id)).slice(0, 3);
+      state.currentOptions = shuffleArray([track, ...distractors]);
+
+      els.optionsGrid.innerHTML = state.currentOptions.map((opt, idx) => `
+        <button type="button" data-track-id="${opt.id}" class="option-btn">
+          <span class="option-key">${idx + 1}</span>
+          <div class="option-text">
+            <div class="option-title">${opt.title}</div>
+            <div class="option-artist">${opt.artist}</div>
+          </div>
+        </button>
+      `).join("");
+
+      els.optionsGrid.querySelectorAll(".option-btn").forEach((btn) => {
+        btn.addEventListener("click", () => handleAnswer(btn.dataset.trackId));
+      });
+
+      state.questionTimerInterval = setInterval(() => {
+        if (state.answered) return;
+        state.questionTimeLeft = Math.max(0, state.questionTimeLeft - 0.1);
+        els.timerDisplay.textContent = `${state.questionTimeLeft.toFixed(1)}s`;
+        if (state.questionTimeLeft <= 5.0) els.timerDisplay.style.color = "var(--rose)";
+        if (state.questionTimeLeft <= 0) handleAnswer(null);
+      }, 100);
+    }
+
+    function startClipCountdown() {
+      if (state.answered) return;
+      state.isPlayingClip = true;
+      els.playClipLabel.textContent = "再生中...";
+      els.playbackStateText.textContent = state.settings.mode === "drop" ? "サビ付近を再生中..." : "イントロ再生中...";
+
+      const durationMs = state.currentDuration * 1000;
+      const startedAt = performance.now();
+
+      function updateProgress(now) {
+        if (!state.isPlayingClip) return;
+        const elapsed = Math.min(durationMs, now - startedAt);
+        els.clipProgressBar.style.width = `${(elapsed / durationMs) * 100}%`;
+        els.clipDurationText.textContent = `${(elapsed / 1000).toFixed(1)}s / ${state.currentDuration.toFixed(1)}s`;
+        if (elapsed < durationMs) state.clipProgressRaf = requestAnimationFrame(updateProgress);
+      }
+      state.clipProgressRaf = requestAnimationFrame(updateProgress);
+
+      state.clipStopTimer = setTimeout(() => {
+        pauseYtSafe();
+        clearPlaybackTimers();
+        els.clipProgressBar.style.width = "100%";
+        els.clipDurationText.textContent = `${state.currentDuration.toFixed(1)}s / ${state.currentDuration.toFixed(1)}s`;
+        els.playbackStateText.textContent = "再生終了（もう一度聴くこともできます）";
+      }, durationMs);
+    }
+
+    function playIntroClip() {
+      if (state.answered) return;
+      const track = state.quizTracks[state.currentIndex];
+      const startSec = state.settings.mode === "drop" ? track.dropStart : 0;
+
+      if (!state.ytApiLoaded) {
+        showToast("YouTube APIに接続できていません。");
+        return;
+      }
+      if (!state.player) {
+        state.pendingPlayRequest = true;
+        els.playbackStateText.textContent = "プレイヤー初期化中...";
+        initYouTubePlayer();
+        return;
+      }
+      if (!state.ytReady || typeof state.player.loadVideoById !== "function") {
+        state.pendingPlayRequest = true;
+        els.playbackStateText.textContent = "プレイヤー準備中...";
+        return;
+      }
+
+      clearPlaybackTimers();
+      state.awaitingPlayStart = true;
+      els.playClipBtn.disabled = true;
+      els.playClipLabel.textContent = "読み込み中...";
+      els.playbackStateText.textContent = "YouTube音源を読み込み中...";
+      els.clipProgressBar.style.width = "0%";
+
+      try {
+        if (typeof state.player.unMute === "function") state.player.unMute();
+        if (typeof state.player.setVolume === "function") state.player.setVolume(100);
+        state.player.loadVideoById({ videoId: track.id, startSeconds: startSec });
+        state.player.playVideo();
+      } catch (e) {
+        showToast("再生の開始に失敗しました。もう一度お試しください。");
+        clearPlaybackTimers();
+        return;
+      }
+
+      state.bufferingTimeout = setTimeout(() => {
+        if (state.awaitingPlayStart && !state.answered) {
+          clearPlaybackTimers();
+          els.playbackStateText.textContent = "再生が開始されませんでした。もう一度押してみてください。";
+        }
+      }, 8000);
+    }
+
+    function handleAnswer(selectedId) {
+      if (state.answered) return;
+      state.answered = true;
+      clearPlaybackTimers();
+      clearInterval(state.questionTimerInterval);
+
+      const track = state.quizTracks[state.currentIndex];
+      const isCorrect = selectedId === track.id;
+      const isTimeout = selectedId === null;
+
+      let gained = 0;
+      if (isCorrect) {
+        state.correctCount += 1;
+        state.combo += 1;
+        state.maxCombo = Math.max(state.maxCombo, state.combo);
+        const timeBonus = Math.round(state.questionTimeLeft * 5);
+        const hintPenalty = state.extensionsUsed * 20 + (state.genreHintUsed ? 15 : 0);
+        const comboBonus = (state.combo - 1) * 15;
+        gained = Math.max(20, 100 + timeBonus + comboBonus - hintPenalty);
+        state.score += gained;
+        playSfx("correct");
+      } else {
+        state.combo = 0;
+        playSfx("wrong");
+      }
+
+      state.history.push({ track, isCorrect, gained });
+      els.scoreDisplay.textContent = state.score.toLocaleString();
+
+      els.optionsGrid.querySelectorAll(".option-btn").forEach((btn) => {
+        btn.disabled = true;
+        const id = btn.dataset.trackId;
+        if (id === track.id) btn.classList.add("correct");
+        else if (id === selectedId) btn.classList.add("wrong");
+        else btn.classList.add("dimmed");
+      });
+
+      els.spoilerCover.classList.add("revealed");
+      els.answerRevealPanel.classList.remove("hidden", "is-correct", "is-wrong");
+      els.answerRevealPanel.classList.add(isCorrect ? "is-correct" : "is-wrong");
+
+      if (isCorrect) {
+        els.revealVerdict.innerHTML = `<span style="color: var(--emerald);">正解！ +${gained} pt</span>`;
+      } else if (isTimeout) {
+        els.revealVerdict.innerHTML = `<span style="color: var(--rose);">時間切れ！</span>`;
+      } else {
+        els.revealVerdict.innerHTML = `<span style="color: var(--rose);">不正解...</span>`;
+      }
+
+      els.revealTrackTitle.textContent = `${track.artist} - ${track.title}`;
+      els.revealTrackMeta.textContent = `Genre: ${track.genre}  |  Channel: ${track.channel}`;
+      els.revealYtLink.href = `https://www.youtube.com/watch?v=${track.id}`;
+      els.nextBtnLabel.textContent = state.currentIndex + 1 >= state.quizTracks.length ? "結果を見る" : "次の問題へ";
+
+      els.extendHintBtn.disabled = true;
+      els.genreHintBtn.disabled = true;
+    }
+
+    function launchConfetti() {
+      const canvas = els.confettiCanvas;
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#22d3ee", "#e879f9", "#34d399", "#fbbf24", "#38bdf8"];
+      const pieces = Array.from({ length: 85 }, () => ({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 180,
+        y: canvas.height * 0.45,
+        vx: (Math.random() - 0.5) * 10,
+        vy: -Math.random() * 10 - 3,
+        size: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.25
+      }));
+
+      let frame = 0;
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.28;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        });
+        frame += 1;
+        if (frame < 120) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function isFirebaseConfigured() {
+      return DATABASE_URL && !DATABASE_URL.includes("YOUR_PROJECT_ID");
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    async function submitScore(playerName, score, accuracy) {
+      if (!isFirebaseConfigured()) {
+        throw new Error("NOT_CONFIGURED");
+      }
+      const name = (playerName || "").trim().slice(0, 20) || "名無しDJ";
+      const res = await fetch(`${DATABASE_URL}/scores.json`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          score: Number(score),
+          accuracy: Number(accuracy),
+          createdAt: Date.now()
+        })
+      });
+      if (!res.ok) throw new Error("SUBMIT_FAILED");
+    }
+
+    async function loadRanking() {
+      if (!isFirebaseConfigured()) {
+        els.rankingList.innerHTML = '<p style="color: var(--amber);">index.html 内の <code>DATABASE_URL</code> をご自身のFirebase URLに書き換えるとオンラインランキングが有効になります。</p>';
+        return;
+      }
+      els.rankingList.innerHTML = "<p>読み込み中...</p>";
+      try {
+        const res = await fetch(`${DATABASE_URL}/scores.json`);
+        if (!res.ok) throw new Error("FETCH_FAILED");
+        const data = await res.json();
+        const list = Object.values(data || {})
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 10);
+
+        if (list.length === 0) {
+          els.rankingList.innerHTML = "<p>まだ記録がありません。最初の1位を目指そう！</p>";
+          return;
+        }
+
+        els.rankingList.innerHTML = list.map((item, i) => `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; border-bottom:1px solid rgba(51,65,85,0.55); color:var(--text-main);">
+            <span><strong style="color:${i === 0 ? "var(--amber)" : "var(--cyan)"}; margin-right:6px;">#${i + 1}</strong>${escapeHtml(item.name)}</span>
+            <span><strong>${Number(item.score).toLocaleString()} pt</strong> <span style="color:var(--text-muted); font-size:11px;">(${Number(item.accuracy || 0)}%)</span></span>
+          </div>
+        `).join("");
+      } catch (e) {
+        els.rankingList.innerHTML = '<p style="color: var(--rose);">ランキングの取得に失敗しました（FirebaseのルールやURLをご確認ください）。</p>';
+      }
+    }
+
+    function showResults() {
+      cancelAnimationFrame(state.spectrumRaf);
+      pauseYtSafe();
+      showScreen("result");
+
+      const total = state.quizTracks.length;
+      const pct = total > 0 ? Math.round((state.correctCount / total) * 100) : 0;
+      let rank = "C";
+      if (pct >= 90) rank = "S";
+      else if (pct >= 70) rank = "A";
+      else if (pct >= 50) rank = "B";
+
+      els.resultRank.textContent = rank;
+      els.resultScore.textContent = `${state.score.toLocaleString()} pt`;
+      els.resultAccuracy.textContent = `${state.correctCount} / ${total} (${pct}%)`;
+      els.resultMaxCombo.textContent = `${state.maxCombo} COMBO`;
+
+      els.resultHistoryList.innerHTML = state.history.map((item, idx) => `
+        <div class="history-row">
+          <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+            <span class="history-mark ${item.isCorrect ? "ok" : "ng"}">${item.isCorrect ? "○" : "×"}</span>
+            <div style="min-width: 0;">
+              <div style="font-size: 13px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Q${idx + 1}. ${item.track.artist} - ${item.track.title}</div>
+              <div style="font-size: 11px; color: var(--text-muted);">${item.track.genre} · ${item.track.channel}</div>
+            </div>
+          </div>
+          <a href="https://www.youtube.com/watch?v=${item.track.id}" target="_blank" rel="noopener noreferrer" style="flex-shrink:0; padding:4px 10px; border-radius:8px; background:#1e293b; color:var(--cyan); font-size:12px; font-weight:700; text-decoration:none;">聴く</a>
+        </div>
+      `).join("");
+
+      els.submitScoreBtn.disabled = false;
+      els.submitScoreBtn.textContent = "ランキングに登録";
+      loadRanking();
+
+      if (rank === "S" || rank === "A") launchConfetti();
+    }
+
+    document.querySelectorAll(".setting-count-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        playSfx("click");
+        state.settings.questionCount = Number(btn.dataset.count);
+        document.querySelectorAll(".setting-count-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    document.querySelectorAll(".setting-duration-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        playSfx("click");
+        state.settings.baseDuration = Number(btn.dataset.duration);
+        document.querySelectorAll(".setting-duration-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    document.querySelectorAll(".setting-mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        playSfx("click");
+        state.settings.mode = btn.dataset.mode;
+        document.querySelectorAll(".setting-mode-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    els.sfxToggleBtn.addEventListener("click", () => {
+      state.sfxEnabled = !state.sfxEnabled;
+      els.sfxIconOn.classList.toggle("hidden", !state.sfxEnabled);
+      els.sfxIconOff.classList.toggle("hidden", state.sfxEnabled);
+      showToast(state.sfxEnabled ? "効果音 ON" : "効果音 OFF");
+    });
+
+    els.startGameBtn.addEventListener("click", startQuiz);
+    els.playClipBtn.addEventListener("click", playIntroClip);
+
+    els.extendHintBtn.addEventListener("click", () => {
+      if (state.answered || state.extensionsUsed >= 2) return;
+      playSfx("click");
+      state.extensionsUsed += 1;
+      state.currentDuration += 2;
+      els.playClipLabel.textContent = `イントロを再生 (${state.currentDuration}秒)`;
+      els.clipDurationText.textContent = `0.0s / ${state.currentDuration.toFixed(1)}s`;
+      if (state.extensionsUsed >= 2) els.extendHintBtn.disabled = true;
+      showToast(`再生時間を ${state.currentDuration}秒 に延長しました`);
+    });
+
+    els.genreHintBtn.addEventListener("click", () => {
+      if (state.answered || state.genreHintUsed) return;
+      playSfx("click");
+      state.genreHintUsed = true;
+      els.genreHintBtn.disabled = true;
+      const track = state.quizTracks[state.currentIndex];
+      els.genreRevealBadge.textContent = `Genre: ${track.genre}`;
+      els.genreRevealBadge.classList.remove("hidden");
+    });
+
+    els.nextQuestionBtn.addEventListener("click", () => {
+      playSfx("click");
+      if (state.currentIndex + 1 >= state.quizTracks.length) showResults();
+      else {
+        state.currentIndex += 1;
+        loadQuestion();
+      }
+    });
+
+    els.quitToSetupBtn.addEventListener("click", () => {
+      clearPlaybackTimers();
+      clearInterval(state.questionTimerInterval);
+      cancelAnimationFrame(state.spectrumRaf);
+      pauseYtSafe();
+      showScreen("setup");
+    });
+
+    els.submitScoreBtn.addEventListener("click", async () => {
+      const total = state.quizTracks.length;
+      const pct = total > 0 ? Math.round((state.correctCount / total) * 100) : 0;
+      els.submitScoreBtn.disabled = true;
+      els.submitScoreBtn.textContent = "送信中...";
+      try {
+        await submitScore(els.playerNameInput.value, state.score, pct);
+        els.submitScoreBtn.textContent = "登録済み";
+        showToast("ランキングに登録しました！");
+        await loadRanking();
+      } catch (e) {
+        els.submitScoreBtn.disabled = false;
+        els.submitScoreBtn.textContent = "ランキングに登録";
+        if (e.message === "NOT_CONFIGURED") {
+          showToast("DATABASE_URL にFirebaseのURLを設定してください");
+        } else {
+          showToast("送信に失敗しました（Firebaseルールを確認してください）");
+        }
+      }
+    });
+
+    els.refreshRankingBtn.addEventListener("click", loadRanking);
+    els.playAgainBtn.addEventListener("click", startQuiz);
+    els.backToSetupBtn.addEventListener("click", () => {
+      playSfx("click");
+      showScreen("setup");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (els.playScreen.classList.contains("hidden")) return;
+      if (!state.answered && ["1", "2", "3", "4"].includes(e.key)) {
+        const idx = Number(e.key) - 1;
+        if (state.currentOptions[idx]) handleAnswer(state.currentOptions[idx].id);
+      } else if (state.answered && (e.key === "Enter" || e.key === " ")) {
+        e.preventDefault();
+        els.nextQuestionBtn.click();
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      renderTrackPool();
+      loadYouTubeApi();
+    });
+  </script>
+</body>
+</html>
